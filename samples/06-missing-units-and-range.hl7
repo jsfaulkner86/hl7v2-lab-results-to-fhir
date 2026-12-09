@@ -1,0 +1,5 @@
+MSH|^~\&|LABSYS|SYNTHLAB|EHR|DEMO|202612010900-0500||ORU^R01^ORU_R01|SYN0006|P|2.5.1
+PID|1||TP-1004^^^SYNTH^MR||Testpatient^Dev||19650501|U
+OBR|1|P-5004|F-5004|2345-7^Glucose [Mass/volume] in Serum or Plasma^LN|||202612010830-0500||||||||||||||||||F
+OBX|1|NM|2345-7^Glucose [Mass/volume] in Serum or Plasma^LN||98||||||F
+SPM|1|S-7004||SER^Serum^HL70487|||||||||||||202612010830-0500
