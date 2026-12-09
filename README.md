@@ -122,4 +122,4 @@ Bug reports and mapping requests are welcome, using synthetic messages only: see
 
 ## License
 
-[MIT](LICENSE). By John Faulkner, EHR Integration Architect · [LinkedIn](https://linkedin.com/in/johnathonfaulkner)
+[MIT](LICENSE). By John Faulkner, EHR Integration Solution Architect · [LinkedIn](https://linkedin.com/in/johnathonfaulkner)
