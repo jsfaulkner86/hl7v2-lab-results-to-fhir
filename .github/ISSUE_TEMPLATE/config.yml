@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/jsfaulkner86/hl7v2-lab-results-to-fhir/security/advisories/new
+    about: Report privately, not as a public issue.

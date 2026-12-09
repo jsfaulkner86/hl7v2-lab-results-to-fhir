@@ -13,3 +13,34 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+  mermaid:
+    name: Diagrams render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Extract Mermaid blocks
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          out = pathlib.Path("/tmp/mmd"); out.mkdir()
+          n = 0
+          for md in pathlib.Path(".").rglob("*.md"):
+              if any(p.startswith(".") for p in md.parts):
+                  continue
+              for i, block in enumerate(re.findall(r"```mermaid\r?\n(.*?)```", md.read_text(), re.S)):
+                  n += 1
+                  (out / f"{md.as_posix().replace('/', '__')}__{i}.mmd").write_text(block)
+          print(f"{n} Mermaid block(s) found")
+          if n == 0:
+              raise SystemExit("No Mermaid blocks found: extraction is broken")
+          PY
+      - name: Render each block
+        run: |
+          shopt -s nullglob
+          for f in /tmp/mmd/*.mmd; do
+            echo "Rendering $f"
+            npx -y @mermaid-js/mermaid-cli@11 -p .github/puppeteer.json -i "$f" -o /tmp/out.svg
+          done

@@ -1,5 +1,11 @@
 # hl7v2-lab-results-to-fhir
 
+[![CI](https://github.com/jsfaulkner86/hl7v2-lab-results-to-fhir/actions/workflows/ci.yml/badge.svg)](https://github.com/jsfaulkner86/hl7v2-lab-results-to-fhir/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
+[![FHIR R4](https://img.shields.io/badge/FHIR-R4%204.0.1-orange.svg)](https://hl7.org/fhir/R4/)
+[![HL7 v2.5.1 ORU^R01](https://img.shields.io/badge/HL7%20v2-ORU%5ER01-orange.svg)](https://build.fhir.org/ig/HL7/v2-to-fhir/)
+
 Converts HL7 v2 `ORU^R01` lab result messages into a FHIR R4 transaction Bundle, with one focus: **a corrected result must update the result already on file, never show up as a second result.**
 
 It's a small, readable demonstration of the mapping rules in my [EHR integration reference architecture](https://github.com/jsfaulkner86/ehr-integration-reference-architecture), specifically [decision 0005: where v2-to-FHIR mapping lives](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/main/decisions/0005-where-v2-to-fhir-mapping-lives.md) and the [lab results data flow](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/main/architecture/lab-results-data-flow.md).
@@ -79,6 +85,15 @@ The Bundle uses `PUT` to these IDs ("update as create"), which keeps the demo se
 
 ## How it's built
 
+```mermaid
+flowchart LR
+    A["HL7 v2 ORU^R01<br/>(synthetic message)"] --> B["parse.py<br/>typed segments"]
+    B --> C["mapping.py<br/>explicit code tables"]
+    C --> D["build.py<br/>stable IDs from<br/>OBR-3 + OBX-3 + OBX-4"]
+    D --> E["FHIR R4 transaction Bundle<br/>Patient · Specimen ·<br/>Observation · DiagnosticReport"]
+    C -. "unknown code" .-> X["Stops with error<br/>naming segment-field"]
+```
+
 | Module | Responsibility |
 |---|---|
 | [`parse.py`](src/v2fhir/parse.py) | Message text → typed segments (accepts `\r`, `\n` or `\r\n`; unescapes HL7 escape sequences; one patient per message) |
@@ -89,6 +104,21 @@ The Bundle uses `PUT` to these IDs ("update as create"), which keeps the demo se
 The full field-by-field mapping is in [docs/mapping.md](docs/mapping.md).
 
 Tests: `.venv/bin/pip install -e ".[dev]" && .venv/bin/pytest`. Output is validated against FHIR models from [`fhir.resources`](https://pypi.org/project/fhir.resources/) (its R4B package: Patient, Specimen, Observation and DiagnosticReport have the same structure in R4 and R4B).
+
+## Roadmap
+
+Known limits, from the independent review, planned as next steps:
+
+- Map the remaining common status codes (`R` unverified, `I` pending) using the HL7 v2-to-FHIR concept maps. Today they stop the conversion rather than guess.
+- Read result comments from NTE segments and per-result times from OBX-14.
+- Strip MLLP framing so messages captured from a network feed convert directly.
+- Add business identifiers and `fullUrl` to every entry, ready for conditional update against an EHR.
+
+Changes are recorded in the [changelog](CHANGELOG.md).
+
+## Contributing and security
+
+Bug reports and mapping requests are welcome, using synthetic messages only: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

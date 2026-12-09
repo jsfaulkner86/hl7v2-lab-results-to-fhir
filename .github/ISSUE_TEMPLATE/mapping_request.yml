@@ -1,0 +1,24 @@
+name: Mapping request
+description: Support a code, field or value type the converter doesn't handle yet.
+labels: [enhancement]
+body:
+  - type: input
+    id: field
+    attributes:
+      label: Segment and field (for example OBX-11)
+    validations:
+      required: true
+  - type: textarea
+    id: mapping
+    attributes:
+      label: Proposed mapping and its source
+      description: Link the HL7 table or v2-to-FHIR concept map.
+    validations:
+      required: true
+  - type: checkboxes
+    id: no-phi
+    attributes:
+      label: Data check
+      options:
+        - label: This issue contains no real patient data, credentials or production endpoints.
+          required: true
