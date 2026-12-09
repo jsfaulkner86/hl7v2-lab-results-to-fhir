@@ -1,0 +1,9 @@
+{
+  "name": "hl7v2-lab-results-to-fhir",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -e '.[dev]'",
+  "postAttachCommand": "echo 'Try: v2fhir convert samples/04-corrected-potassium.hl7   (all samples: ls samples/; tests: pytest -q)'",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md", "samples/04-corrected-potassium.hl7"] }
+  }
+}

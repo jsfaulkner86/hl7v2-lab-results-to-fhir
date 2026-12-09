@@ -8,7 +8,19 @@ It's a small, readable demonstration of the mapping rules in my [EHR integration
 >
 > **Not production software.** It's a reference implementation for discussion and learning. A production feed belongs in an interface engine with monitoring, replay and a full message test library.
 
-## Quick start
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jsfaulkner86/hl7v2-lab-results-to-fhir?quickstart=1)
+
+## Try it in your browser
+
+Click **Open in GitHub Codespaces** above (a free GitHub account is needed; it runs on your own account's free monthly hours). Everything installs automatically. When the terminal appears, run:
+
+```bash
+v2fhir convert samples/04-corrected-potassium.hl7
+```
+
+Then compare it with `samples/01-final-basic-metabolic.hl7`: the potassium result has the same ID in both, so the correction replaces the original. `pytest -q` runs the full test suite.
+
+## Quick start (on your own machine)
 
 Requires Python 3.12 or later.
 
