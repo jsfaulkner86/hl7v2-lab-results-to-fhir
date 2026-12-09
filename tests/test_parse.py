@@ -55,3 +55,8 @@ def test_parses_specimen():
     msg = parse_oru(oru())
     assert msg.specimens == [Spm(specimen_id="S-77", type_code="BLD", type_text="Whole blood",
                                  collected_at="202612010830")]
+
+
+def test_keeps_units_coding_system():
+    k = parse_oru(oru()).reports[0].observations[0]
+    assert (k.units, k.units_system) == ("mmol/L", "UCUM")

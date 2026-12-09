@@ -27,6 +27,7 @@ class Obx:
     ref_range: str
     abnormal_flags: list[str]
     status: str
+    units_system: str = ""  # OBX-6.3, e.g. "UCUM"
 
 
 @dataclass(frozen=True)
@@ -153,6 +154,7 @@ def parse_oru(text: str) -> OruMessage:
                 ref_range=r.comp(segment, 7),
                 abnormal_flags=r.repetitions(segment, 8),
                 status=r.comp(segment, 11),
+                units_system=r.comp(segment, 6, 3),
             ))
         elif name == "SPM":
             specimens.append(Spm(

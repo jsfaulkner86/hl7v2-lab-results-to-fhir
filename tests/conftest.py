@@ -40,8 +40,8 @@ def oru(*, report_status: str = "F", obs_status: str = "F", k_set: str = "1", na
         extra_obx: tuple[str, ...] = (), control_id: str = "MSG0001") -> str:
     segments = [
         msh(control_id), pid(birth, sex), obr(report_status),
-        obx(k_set, "NM", POTASSIUM, k_value, "mmol/L", "3.5-5.1", "", obs_status),
-        obx(na_set, "NM", SODIUM, "147", "mmol/L", "136-145", "H", obs_status),
+        obx(k_set, "NM", POTASSIUM, k_value, "mmol/L^mmol/L^UCUM", "3.5-5.1", "", obs_status),
+        obx(na_set, "NM", SODIUM, "147", "mmol/L^mmol/L^UCUM", "136-145", "H", obs_status),
         *extra_obx,
         spm(),
     ]
