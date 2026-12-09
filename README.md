@@ -8,7 +8,7 @@
 
 Converts HL7 v2 `ORU^R01` lab result messages into a FHIR R4 transaction Bundle, with one focus: **a corrected result must update the result already on file, never show up as a second result.**
 
-It's a small, readable demonstration of the mapping rules in my [EHR integration reference architecture](https://github.com/jsfaulkner86/ehr-integration-reference-architecture), specifically [decision 0005: where v2-to-FHIR mapping lives](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/main/decisions/0005-where-v2-to-fhir-mapping-lives.md) and the [lab results data flow](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/main/architecture/lab-results-data-flow.md).
+It's a small, readable demonstration of the mapping rules in my [EHR integration reference architecture](https://github.com/jsfaulkner86/ehr-integration-reference-architecture), specifically [decision 0005: where v2-to-FHIR mapping lives](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/HEAD/decisions/0005-where-v2-to-fhir-mapping-lives.md) and the [lab results data flow](https://github.com/jsfaulkner86/ehr-integration-reference-architecture/blob/HEAD/architecture/lab-results-data-flow.md).
 
 > **Synthetic data only.** Every message in [`samples/`](samples/) is invented. All patients share the surname `Testpatient`, and no real patient, lab or organization appears anywhere.
 >
