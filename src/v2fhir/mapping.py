@@ -36,7 +36,11 @@ _INTERPRETATION_SYSTEM = "http://terminology.hl7.org/CodeSystem/v3-ObservationIn
 _INTERPRETATION_FLAGS = {"H", "L", "HH", "LL", "N", "A", "AA"}
 
 # v2 coding-system names -> FHIR system URIs
-_CODE_SYSTEMS = {"LN": "http://loinc.org", "SCT": "http://snomed.info/sct"}
+_CODE_SYSTEMS = {
+    "LN": "http://loinc.org",
+    "SCT": "http://snomed.info/sct",
+    "HL70487": "http://terminology.hl7.org/CodeSystem/v2-0487",  # specimen type
+}
 _LOCAL_SYSTEM_PREFIX = "urn:v2fhir:local:"
 
 UCUM_SYSTEM = "http://unitsofmeasure.org"
