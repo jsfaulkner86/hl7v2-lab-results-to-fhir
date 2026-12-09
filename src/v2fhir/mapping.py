@@ -6,6 +6,7 @@ converter never guesses what a status, flag or value type means.
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal, InvalidOperation
 
 from v2fhir.parse import Obx
@@ -44,6 +45,7 @@ _CODE_SYSTEMS = {
 _LOCAL_SYSTEM_PREFIX = "urn:v2fhir:local:"
 
 UCUM_SYSTEM = "http://unitsofmeasure.org"
+_V2_NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)$")  # HL7 NM: digits, optional sign and point
 _SN_COMPARATORS = {"<", ">", "<=", ">="}
 _TEXT_TYPES = {"ST", "TX", "FT"}
 _CODED_TYPES = {"CE", "CWE"}
@@ -89,13 +91,12 @@ def code_concept(code: str, text: str, system: str) -> dict:
 
 
 def _number(raw: str) -> Decimal:
-    try:
-        value = Decimal(raw)
-    except InvalidOperation:
-        raise MappingError("OBX", "5", raw) from None
-    if not value.is_finite():
+    if not _V2_NUMBER.match(raw):
         raise MappingError("OBX", "5", raw)
-    return value
+    try:
+        return Decimal(raw)
+    except InvalidOperation:  # pragma: no cover - the pattern already excludes these
+        raise MappingError("OBX", "5", raw) from None
 
 
 def _quantity(obx: Obx, value: Decimal, comparator: str = "") -> dict:
@@ -115,15 +116,14 @@ def _quantity(obx: Obx, value: Decimal, comparator: str = "") -> dict:
 def value_element(obx: Obx) -> dict:
     """The Observation.value[x] element chosen by OBX-2. Empty OBX-5 -> {} (no value)."""
     vtype = obx.value_type
-    known = {"NM", "SN"} | _TEXT_TYPES | _CODED_TYPES
-    if vtype not in known:
-        raise MappingError("OBX", "2", vtype)
     if obx.value == "":
-        return {}
+        return {}  # no result (e.g. cancelled); v2 allows OBX-2 to be empty then too
+    if vtype not in {"NM", "SN"} | _TEXT_TYPES | _CODED_TYPES:
+        raise MappingError("OBX", "2", vtype)
+    parts = list(obx.value_parts) or obx.value.split("^")
     if vtype == "NM":
         return _quantity(obx, _number(obx.value.strip()))
     if vtype == "SN":
-        parts = obx.value.split("^")
         comparator, num = (parts + ["", ""])[:2]
         if any(p for p in parts[2:]):  # ratio (1:2) or range (1-2): out of scope, so loud
             raise MappingError("OBX", "5", obx.value)
@@ -134,5 +134,5 @@ def value_element(obx: Obx) -> dict:
         return _quantity(obx, _number(num), comparator)
     if vtype in _TEXT_TYPES:
         return {"valueString": obx.value}
-    code, text, system = (obx.value.split("^") + ["", "", ""])[:3]
+    code, text, system = (parts + ["", "", ""])[:3]
     return {"valueCodeableConcept": code_concept(code, text, system)}

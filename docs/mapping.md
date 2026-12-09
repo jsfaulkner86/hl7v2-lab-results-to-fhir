@@ -6,18 +6,18 @@ How each HL7 v2 field becomes FHIR R4, matching [`mapping.py`](../src/v2fhir/map
 
 | HL7 v2 | FHIR R4 | Notes |
 |---|---|---|
-| PID-3.1 | `Patient.identifier.value` | Also the basis of the Patient ID |
+| PID-3.1 / PID-3.4 | `Patient.identifier.value` / `system` (`urn:v2fhir:assigner:<authority>`) | Required; with its assigning authority, the basis of the Patient ID |
 | PID-5.1 / PID-5.2 | `Patient.name.family` / `given` | |
 | PID-7 | `Patient.birthDate` | Omitted when empty |
 | PID-8 | `Patient.gender` | Table below; omitted when empty |
-| OBR-3.1 | `DiagnosticReport.id` (hashed) | Filler order number: the report's identity |
-| OBR-4 | `DiagnosticReport.code` | |
+| OBR-3.1 / OBR-3.2 | `DiagnosticReport.identifier` and `id` (hashed) | Required. Filler order number + namespace: the report's identity |
+| OBR-4 | `DiagnosticReport.code` | Required |
 | OBR-7 | `effectiveDateTime` (report and its results) | See dates and times |
 | OBR-25 | `DiagnosticReport.status` | Table below |
 | OBX-2 | chooses `Observation.value[x]` | Table below |
 | OBR-3 + OBX-3.1 + OBX-4 | `Observation.id` (hashed) | Never OBX-1 |
-| OBX-3 | `Observation.code` | |
-| OBX-5 | `Observation.value[x]` | Empty → no value |
+| OBX-3 | `Observation.code` | Required |
+| OBX-5 | `Observation.value[x]` | Empty → no value. Repeated text (ST/TX/FT) → one line each; other repeated types are refused |
 | OBX-6.1 / OBX-6.3 | `valueQuantity.unit` / UCUM `system` + `code` | Coded as UCUM only when OBX-6.3 is `UCUM` |
 | OBX-7 | `Observation.referenceRange.text` | As sent |
 | OBX-8 (repeats) | `Observation.interpretation` | As sent; never re-derived |
@@ -48,16 +48,24 @@ A corrected or final message must update the resources an earlier message create
 
 | Resource | Identity |
 |---|---|
-| Observation | OBR-3 + OBX-3.1 + OBX-4 |
-| DiagnosticReport | OBR-3 |
-| Patient | PID-3.1 |
+| Observation | OBR-3.2 namespace + OBR-3.1 + OBX-3.1 + OBX-4 |
+| DiagnosticReport | OBR-3.2 namespace + OBR-3.1 |
+| Patient | PID-3.4 assigning authority + PID-3.1 |
 | Specimen | SPM-2 |
 
-If one report has the same test code twice with no distinguishing OBX-4 sub-ID, the conversion stops: the two results would otherwise overwrite each other.
+The conversion stops instead of risking a collision when:
+
+- the filler order number (OBR-3) or patient identifier (PID-3) is empty;
+- the message contains a second patient (PID);
+- the same filler order appears in two OBR groups; or
+- one report has the same test code twice with no distinguishing OBX-4 sub-ID.
+
+`PUT` to a client-chosen ID keeps this demo self-contained. Against an EHR that assigns its own IDs, use conditional update on `DiagnosticReport.identifier` instead.
 
 ## Dates and times
 
 FHIR requires a time zone whenever a time is given. So:
 
 - A v2 time with an offset (`202612010830-0500`) becomes `2026-12-01T08:30:00-05:00`.
+- Impossible values (month 13, minute 61, offset beyond ±14:00) stop the conversion.
 - A time without an offset is kept at **date precision** (`2026-12-01`) rather than guessing the zone, unless you pass `--tz-offset` to state it.

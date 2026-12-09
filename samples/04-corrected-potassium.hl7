@@ -1,6 +1,6 @@
 MSH|^~\&|LABSYS|SYNTHLAB|EHR|DEMO|202612011400-0500||ORU^R01^ORU_R01|SYN0004|P|2.5.1
 PID|1||TP-1001^^^SYNTH^MR||Testpatient^Ana||19800214|F
-OBR|1|P-5001|F-5001|51990-0^Basic metabolic panel - Blood^LN|||202612010830-0500||||||||||||||||||C
+OBR|1|P-5001|F-5001^SYNTHLAB|51990-0^Basic metabolic panel - Blood^LN|||202612010830-0500||||||||||||||||||C
 OBX|1|NM|2823-3^Potassium [Moles/volume] in Serum or Plasma^LN||4.1|mmol/L^mmol/L^UCUM|3.5-5.1||||C
 OBX|2|NM|2951-2^Sodium [Moles/volume] in Serum or Plasma^LN||141|mmol/L^mmol/L^UCUM|136-145||||F
 OBX|3|NM|2075-0^Chloride [Moles/volume] in Serum or Plasma^LN||103|mmol/L^mmol/L^UCUM|98-107||||F

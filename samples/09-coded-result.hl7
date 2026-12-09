@@ -1,4 +1,4 @@
 MSH|^~\&|LABSYS|SYNTHLAB|EHR|DEMO|202612010900-0500||ORU^R01^ORU_R01|SYN0009|P|2.5.1
 PID|1||TP-1007^^^SYNTH^MR||Testpatient^Gus||19590910|M
-OBR|1|P-5007|F-5007|94500-6^SARS-CoV-2 (COVID-19) RNA [Presence] in Respiratory system specimen by NAA with probe detection^LN|||202612010830-0500||||||||||||||||||F
+OBR|1|P-5007|F-5007^SYNTHLAB|94500-6^SARS-CoV-2 (COVID-19) RNA [Presence] in Respiratory system specimen by NAA with probe detection^LN|||202612010830-0500||||||||||||||||||F
 OBX|1|CWE|94500-6^SARS-CoV-2 (COVID-19) RNA [Presence] in Respiratory system specimen by NAA with probe detection^LN||260385009^Negative^SCT||||||F

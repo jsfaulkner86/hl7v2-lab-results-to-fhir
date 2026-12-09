@@ -1,5 +1,5 @@
 MSH|^~\&|LABSYS|SYNTHLAB|EHR|DEMO|202612010900-0500||ORU^R01^ORU_R01|SYN0010|P|2.5.1
 PID|1||TP-1008^^^SYNTH^MR||Testpatient^Hal||19770115|M
-OBR|1|P-5008|F-5008|89579-7^Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method^LN|||202612010830-0500||||||||||||||||||F
+OBR|1|P-5008|F-5008^SYNTHLAB|89579-7^Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method^LN|||202612010830-0500||||||||||||||||||F
 OBX|1|SN|89579-7^Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method^LN||<^3|ng/L^ng/L^UCUM|<=34||||F
 SPM|1|S-7008||SER^Serum^HL70487|||||||||||||202612010830-0500

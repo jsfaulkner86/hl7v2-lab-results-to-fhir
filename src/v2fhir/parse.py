@@ -28,6 +28,9 @@ class Obx:
     abnormal_flags: list[str]
     status: str
     units_system: str = ""  # OBX-6.3, e.g. "UCUM"
+    # OBX-5 split into components *before* unescaping, so an escaped \S\ stays inside its
+    # component. Used for coded (CWE) and structured numeric (SN) values.
+    value_parts: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,7 @@ class Obr:
     observed_at: str
     result_status: str
     observations: list[Obx] = field(default_factory=list)
+    filler_namespace: str = ""  # OBR-3.2: the filler order number is unique only within it
 
 
 @dataclass(frozen=True)
@@ -49,6 +53,7 @@ class Pid:
     given: str
     birth_date: str
     sex: str
+    assigner: str = ""  # PID-3.4: the identifier is unique only within its assigning authority
 
 
 @dataclass(frozen=True)
@@ -98,6 +103,21 @@ class _Reader:
         return self._message.unescape(parts[component - 1])
 
 
+_TEXT_TYPES = {"ST", "TX", "FT"}
+
+
+def _obx_value(message: hl7.Message, raw: str, value_type: str) -> tuple[str, tuple[str, ...]]:
+    """OBX-5. Repeated text values are separate lines and are all kept; any other type
+    with more than one repetition is refused rather than silently truncated."""
+    reps = raw.split("~")
+    if value_type in _TEXT_TYPES:
+        return "\n".join(message.unescape(rep) for rep in reps), ()
+    if len([rep for rep in reps if rep]) > 1:
+        raise ParseError(f"OBX-5: repeated value for type {value_type!r} is not supported")
+    first = reps[0]
+    return message.unescape(first), tuple(message.unescape(p) for p in first.split("^"))
+
+
 def parse_oru(text: str) -> OruMessage:
     normalized = _normalize(text)
     if not normalized.startswith("MSH"):
@@ -120,17 +140,23 @@ def parse_oru(text: str) -> OruMessage:
     for segment in message:
         name = str(segment[0])
         if name == "PID":
+            if patient is not None:
+                raise ParseError(
+                    "Second PID segment: one patient per message is supported, so results "
+                    "can't be attached to the wrong patient")
             patient = Pid(
                 identifier=r.comp(segment, 3),
                 family=r.comp(segment, 5, 1),
                 given=r.comp(segment, 5, 2),
                 birth_date=r.comp(segment, 7),
                 sex=r.comp(segment, 8),
+                assigner=r.comp(segment, 3, 4),
             )
         elif name == "OBR":
             reports.append(Obr(
                 placer_order=r.comp(segment, 2),
                 filler_order=r.comp(segment, 3),
+                filler_namespace=r.comp(segment, 3, 2),
                 code=r.comp(segment, 4, 1),
                 code_text=r.comp(segment, 4, 2),
                 code_system=r.comp(segment, 4, 3),
@@ -141,15 +167,17 @@ def parse_oru(text: str) -> OruMessage:
         elif name == "OBX":
             if not reports:
                 raise ParseError("OBX segment appears before any OBR segment")
+            value_type = r.comp(segment, 2)
+            value, value_parts = _obx_value(message, r.raw(segment, 5), value_type)
             reports[-1].observations.append(Obx(
                 set_id=r.comp(segment, 1),
-                value_type=r.comp(segment, 2),
+                value_type=value_type,
                 code=r.comp(segment, 3, 1),
                 code_text=r.comp(segment, 3, 2),
                 code_system=r.comp(segment, 3, 3),
                 sub_id=r.comp(segment, 4),
-                # OBX-5 keeps its components (CWE values, SN comparators); unescape the whole.
-                value=message.unescape(r.raw(segment, 5).split("~")[0]),
+                value=value,
+                value_parts=value_parts,
                 units=r.comp(segment, 6, 1),
                 ref_range=r.comp(segment, 7),
                 abnormal_flags=r.repetitions(segment, 8),

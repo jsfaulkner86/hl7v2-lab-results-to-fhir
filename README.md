@@ -19,7 +19,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 
 Options: `--out bundle.json` writes to a file; `--tz-offset -05:00` applies a time zone to times the lab sent without one (see [Dates and times](docs/mapping.md#dates-and-times)).
 
-Exit codes: `0` converted, `1` file not found, `2` the message couldn't be parsed or mapped (the error names the segment and field, for example `OBX-11: unsupported value "Z"`).
+Exit codes: `0` converted, `1` file not found or output can't be written, `2` the message couldn't be parsed or mapped (the error names the segment and field, for example `OBX-11: unsupported value "Z"`).
 
 ## What it demonstrates
 
@@ -28,7 +28,7 @@ Exit codes: `0` converted, `1` file not found, `2` the message couldn't be parse
 ```json
 {
   "resourceType": "Observation",
-  "id": "obs-6480249eadc60f59",
+  "id": "obs-42d3085148e49f1e",
   "status": "corrected",
   "code": { "coding": [{ "system": "http://loinc.org", "code": "2823-3", "display": "Potassium [Moles/volume] in Serum or Plasma" }] },
   "effectiveDateTime": "2026-12-01T08:30:00-05:00",
@@ -38,13 +38,17 @@ Exit codes: `0` converted, `1` file not found, `2` the message couldn't be parse
 ```
 *(excerpt: category, subject and specimen omitted)*
 
-The ID comes from the result's identity: **filler order number (OBR-3) + test code (OBX-3) + sub-ID (OBX-4)**. OBX-1 (Set ID) is ignored because it's only a position, and labs renumber it.
+The ID comes from the result's identity: **filler order number with its namespace (OBR-3) + test code (OBX-3) + sub-ID (OBX-4)**. OBX-1 (Set ID) is ignored because it's only a position, and labs renumber it.
+
+The Bundle uses `PUT` to these IDs ("update as create"), which keeps the demo self-contained. Many production EHR FHIR APIs don't let clients choose IDs. There, the portable equivalent is a conditional update on the business identifier the Bundle also carries, for example `PUT DiagnosticReport?identifier=<system>|F-5001`.
+
+**It refuses anything that could attach a result to the wrong patient.** An empty filler order number or patient identifier, a second patient in one message, or the same order or test appearing twice all stop the conversion. Each of those would otherwise let two different records share an ID.
 
 **The value type follows OBX-2.** `NM` and `SN` become `valueQuantity` (including `<`/`>` comparators), `ST`/`TX`/`FT` become `valueString`, and `CE`/`CWE` become `valueCodeableConcept`.
 
 **Values are passed through as sent.** No unit conversion, no recalculated abnormal flags, and numbers keep their written precision (`1.50` stays `1.50`). Units are coded as UCUM only when the lab marks them UCUM.
 
-**It fails loudly.** An unknown status, flag or value type stops the conversion and names the field. A local (non-LOINC) code is kept and clearly labeled as local. It's never dropped or guessed.
+**It fails loudly.** An unknown status, flag or value type, a missing test code, or an impossible date stops the conversion and names the field. Multi-line text results keep every line. A local (non-LOINC) code is kept and clearly labeled as local. It's never dropped or guessed.
 
 ## Samples
 
@@ -65,10 +69,10 @@ The ID comes from the result's identity: **filler order number (OBR-3) + test co
 
 | Module | Responsibility |
 |---|---|
-| [`parse.py`](src/v2fhir/parse.py) | Message text → typed segments (accepts `\r`, `\n` or `\r\n`; unescapes HL7 escape sequences) |
+| [`parse.py`](src/v2fhir/parse.py) | Message text → typed segments (accepts `\r`, `\n` or `\r\n`; unescapes HL7 escape sequences; one patient per message) |
 | [`mapping.py`](src/v2fhir/mapping.py) | v2 codes → FHIR codes, as explicit tables |
 | [`build.py`](src/v2fhir/build.py) | Segments → FHIR transaction Bundle with stable IDs |
-| [`cli.py`](src/v2fhir/cli.py) | Command line |
+| [`cli.py`](src/v2fhir/cli.py) | Command line (reads UTF-8, falling back to ISO-8859-1) |
 
 The full field-by-field mapping is in [docs/mapping.md](docs/mapping.md).
 

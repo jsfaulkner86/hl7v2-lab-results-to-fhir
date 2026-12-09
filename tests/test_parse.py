@@ -6,7 +6,7 @@ from v2fhir.parse import Obx, ParseError, Pid, Spm, parse_oru
 
 def test_parses_patient():
     msg = parse_oru(oru())
-    assert msg.patient == Pid("TP-1001", "Testpatient", "Ana", "19800214", "F")
+    assert msg.patient == Pid("TP-1001", "Testpatient", "Ana", "19800214", "F", assigner="SYNTH")
     assert msg.control_id == "MSG0001"
 
 

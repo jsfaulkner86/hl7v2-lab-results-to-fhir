@@ -26,8 +26,8 @@ def validate(bundle: dict) -> None:
 
 def test_stable_id_is_sha256_prefix():
     assert stable_id("a", "b") == hashlib.sha256(b"a|b").hexdigest()[:16]
-    assert observation_id("F-5001", "2823-3", "") == "obs-" + stable_id("F-5001", "2823-3", "")
-    assert report_id("F-5001") == "dr-" + stable_id("F-5001")
+    assert observation_id("F-5001", "2823-3", "", "LAB") == "obs-" + stable_id("LAB", "F-5001", "2823-3", "")
+    assert report_id("F-5001", "LAB") == "dr-" + stable_id("LAB", "F-5001")
 
 
 def test_bundle_validates():

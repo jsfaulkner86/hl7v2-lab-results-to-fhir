@@ -1,6 +1,6 @@
 MSH|^~\&|LABSYS|SYNTHLAB|EHR|DEMO|202612010900-0500||ORU^R01^ORU_R01|SYN0008|P|2.5.1
 PID|1||TP-1006^^^SYNTH^MR||Testpatient^Fay||19880322|F
-OBR|1|P-5006|F-5006|51990-0^Basic metabolic panel - Blood^LN|||202612010830-0500||||||||||||||||||F
+OBR|1|P-5006|F-5006^SYNTHLAB|51990-0^Basic metabolic panel - Blood^LN|||202612010830-0500||||||||||||||||||F
 OBX|1|NM|2823-3^Potassium [Moles/volume] in Serum or Plasma^LN||5.9|mmol/L^mmol/L^UCUM|3.5-5.1|H|||F
 OBX|2|TX|48767-8^Annotation comment [Interpretation] Narrative^LN||Specimen hemolyzed \T\ recollection advised||||||F
 SPM|1|S-7006||SER^Serum^HL70487|||||||||||||202612010830-0500
